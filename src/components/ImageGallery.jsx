@@ -1,9 +1,6 @@
-// src/components/ImageGallery.jsx
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useImageStore } from "../store/imageStore";
-import { useEffect, useState } from "react";
-
-const PREFETCH_BEHIND = 4;
-const PREFETCH_AHEAD = 14;
+import NavigationControls from "./NavigationControls";
 
 const getBestMainSize = () => {
   const displayWidth = window.innerWidth * window.devicePixelRatio;
@@ -14,96 +11,78 @@ const getBestMainSize = () => {
 };
 
 const preloadImage = (src) => {
+  if (!src) return;
   const image = new Image();
   image.decoding = "async";
   image.src = src;
 };
 
-const preloadGalleryImage = (image) => {
-  ["small", "medium", "large", "zoom"].forEach((size) =>
-    preloadImage(image.sizes[size]),
-  );
-};
-
 export default function ImageGallery() {
-  const { images, currentIndex, setCurrentIndex, openZoom } = useImageStore();
-  const [isMainLoaded, setIsMainLoaded] = useState(false);
+  const images = useImageStore((state) => state.images);
+  const currentIndex = useImageStore((state) => state.currentIndex);
   const currentImage = images[currentIndex];
-  const mainSize = getBestMainSize();
-  const mainSrc = currentImage?.sizes[mainSize];
+
+  const loadedSrcRef = useRef(new Set());
+  const [isMainLoaded, setIsMainLoaded] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+
+  const mainSize = useMemo(() => getBestMainSize(), []);
+  const mainSrc = currentImage?.sizes?.[mainSize];
 
   useEffect(() => {
-    if (!currentImage) return;
-    setIsMainLoaded(false);
-
-    const nextImage = images[currentIndex + 1];
-    const prevImage = images[currentIndex - 1];
-
-    if (nextImage) preloadImage(nextImage.sizes[mainSize]);
-    if (prevImage) preloadImage(prevImage.sizes[mainSize]);
-  }, [currentIndex, currentImage, images, mainSize]);
+    if (!mainSrc) return;
+    setIsMainLoaded(loadedSrcRef.current.has(mainSrc));
+    setIsZoomed(false);
+    setZoomOrigin("50% 50%");
+    preloadImage(images[currentIndex - 1]?.sizes?.[mainSize]);
+    preloadImage(images[currentIndex + 1]?.sizes?.[mainSize]);
+  }, [currentIndex, images, mainSize, mainSrc]);
 
   if (!currentImage) {
-    return <div className="image-stage loading-stage">Loading product...</div>;
+    return <div className="loading-stage">Loading gallery…</div>;
   }
 
-  const mobileThumbs = images.slice(
-    Math.max(0, currentIndex - 4),
-    Math.min(images.length, currentIndex + 6),
-  );
+  const handleImageClick = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    setZoomOrigin(`${x}% ${y}%`);
+    setIsZoomed((prev) => !prev);
+  };
+
+  const handleMouseMove = (event) => {
+    if (!isZoomed) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    setZoomOrigin(`${x}% ${y}%`);
+  };
 
   return (
-    <>
+    <div className="viewer-column">
       <figure
-        className={`image-stage ${isMainLoaded ? "is-loaded" : "is-loading"}`}
+        className={`image-stage ${isZoomed ? "is-zoomed" : ""}`}
         style={{ "--fallback-color": currentImage.color }}
+        onClick={handleImageClick}
+        onMouseMove={handleMouseMove}
       >
+        {!isMainLoaded && <div className="image-loader">Loading image…</div>}
+
         <img
           src={mainSrc}
-          srcSet={`${currentImage.sizes.small} 360w, ${currentImage.sizes.medium} 720w, ${currentImage.sizes.large} 1080w, ${currentImage.sizes.xl} 1440w`}
-          sizes="(max-width: 760px) 100vw, (max-width: 1100px) 92vw, 58vw"
           alt={currentImage.alt}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          onLoad={() => setIsMainLoaded(true)}
+          onLoad={() => {
+            loadedSrcRef.current.add(mainSrc);
+            setIsMainLoaded(true);
+          }}
+          style={{ transformOrigin: zoomOrigin }}
         />
 
-        <button
-          className="zoom-target"
-          type="button"
-          onClick={openZoom}
-          aria-label="Open zoom view"
-        >
-          <span>{currentImage.caption}</span>
+        <button type="button" className="zoom-target" aria-label="Toggle zoom">
+          <span>{isZoomed ? "Click to reset" : "Click to zoom"}</span>
         </button>
       </figure>
-
-      <div className="mobile-thumbs" aria-label="Mobile thumbnails">
-        {mobileThumbs.map((image) => {
-          const index = image.id - 1;
-          return (
-            <button
-              className={`thumbnail-button ${index === currentIndex ? "is-active" : ""}`}
-              key={image.id}
-              type="button"
-              onClick={() => setCurrentIndex(index)}
-              onMouseEnter={() => preloadGalleryImage(image)}
-              onFocus={() => preloadGalleryImage(image)}
-              aria-label={`View image ${image.id}: ${image.caption}`}
-              style={{ "--fallback-color": image.color }}
-            >
-              <img
-                src={image.sizes.thumbnail}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <span>{image.id}</span>
-            </button>
-          );
-        })}
-      </div>
-    </>
+    </div>
   );
 }
