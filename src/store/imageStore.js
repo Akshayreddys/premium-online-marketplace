@@ -5,6 +5,9 @@ export const useImageStore = create((set) => ({
   images: [],
   currentIndex: 0,
   isZoomOpen: false,
+  cartItems: [],
+  wishlistItems: [],
+  
   setImages: (imgs) => set({ images: imgs }),
   setCurrentIndex: (i) =>
     set((state) => ({
@@ -27,4 +30,32 @@ export const useImageStore = create((set) => ({
     })),
   openZoom: () => set({ isZoomOpen: true }),
   closeZoom: () => set({ isZoomOpen: false }),
+  
+  // Cart actions
+  addToCart: (product) =>
+    set((state) => ({
+      cartItems: [...state.cartItems, { ...product, id: Date.now() }],
+    })),
+  removeFromCart: (itemId) =>
+    set((state) => ({
+      cartItems: state.cartItems.filter((item) => item.id !== itemId),
+    })),
+  
+  // Wishlist actions
+  addToWishlist: (product) =>
+    set((state) => {
+      const isAlreadyWishlisted = state.wishlistItems.some(
+        (item) => item.productId === product.productId
+      );
+      if (isAlreadyWishlisted) return state;
+      return { wishlistItems: [...state.wishlistItems, product] };
+    }),
+  removeFromWishlist: (productId) =>
+    set((state) => ({
+      wishlistItems: state.wishlistItems.filter(
+        (item) => item.productId !== productId
+      ),
+    })),
+  isInWishlist: (productId) => (state) =>
+    state.wishlistItems.some((item) => item.productId === productId),
 }));

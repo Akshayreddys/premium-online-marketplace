@@ -1,21 +1,52 @@
-<<<<<<< HEAD
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-=======
 # premium-online-marketplace
-Product Detail Page
->>>>>>> f310dc3275ffa71aa2687a19b794ce8b980c09e2
+
+Product Detail Page - A modern React + Vite application for browsing and viewing detailed product information.
+
+## Tech Stack
+
+- **React 19.2.7** - UI framework
+- **Vite 8.1.1** - Build tool with fast HMR
+- **Tailwind CSS 4.3.2** - Utility-first CSS framework
+- **Lucide React** - Icon library
+- **Zustand 5.0.14** - State management
+- **ESLint** - Code quality
+
+## Getting Started
+
+### Installation
+
+```bash
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+Runs the app in development mode with Vite's Hot Module Replacement (HMR).
+
+### Build
+
+```bash
+npm run build
+```
+
+Creates an optimized production build.
+
+### Preview
+
+```bash
+npm run preview
+```
+
+Preview the production build locally.
+
+### Linting
+
+```bash
+npm run lint
+```
+
+Run ESLint to check code quality.

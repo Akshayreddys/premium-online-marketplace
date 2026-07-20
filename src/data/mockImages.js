@@ -16,6 +16,7 @@ const generateImageUrl = (id, size) => {
 };
 
 export const product = {
+  id: "premium-product-001",
   brand: "Premium Online Marketplace",
   name: "Product Details Page",
   eyebrow: "Premium Marketplace Exclusive",

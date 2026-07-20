@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useImageStore } from "../store/imageStore";
-import NavigationControls from "./NavigationControls";
 
 const getBestMainSize = () => {
   const displayWidth = window.innerWidth * window.devicePixelRatio;
